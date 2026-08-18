@@ -1,30 +1,18 @@
-use tokio::net::TcpListener;
-use axum::{Router, routing::get};
+mod modules;
 
-async fn root() -> &'static str {
-    "Web API Server is running"
-}
-async fn health() -> &'static str {
-    "OK"
-}
-async fn hello() -> &'static str {
-    "Hello from Axum"
-}
+use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() {
-     let app = Router::new()
-        .route("/", get(root))
-        .route("/health", get(health))
-        .route("/hello", get(hello));
+    let app = modules::route();
 
-     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    let listener = TcpListener::bind("127.0.0.1:3000")
         .await
         .unwrap();
+
+    println!("Server running on http://127.0.0.1:3000");
 
     axum::serve(listener, app)
         .await
         .unwrap();
-    
-    println!("Server running on http://127.0.0.1:3000");
 }
